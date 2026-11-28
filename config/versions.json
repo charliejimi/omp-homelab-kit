@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "omp": {
+    "defaultVersion": "19.2.1",
+    "releases": {
+      "19.2.1": {
+        "linux-x86_64": {
+          "url": "https://dl.stencil.so/builds/omp/20261125-171106-b55cd1b/omp-linux-x64",
+          "sha256": "e8b937f9bf023baa147bdd300ad5421af0a6ef8b1f350c47a9a93d5fca94feca",
+          "size": 308578480
+        },
+        "linux-aarch64": {
+          "url": "https://dl.stencil.so/builds/omp/20261125-171106-b55cd1b/omp-linux-arm64",
+          "sha256": "92d4cce4b14814f6b838aa86dcec6359f0cb089cbcc300e8463cbb5326991fe0",
+          "size": 258788344
+        }
+      }
+    }
+  },
+  "ubuntu": {
+    "defaultVersion": "26.04.1",
+    "releases": {
+      "26.04.1": {
+        "fileName": "ubuntu-26.04.1-live-server-amd64.iso",
+        "url": "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-live-server-amd64.iso",
+        "sha256": "cc8a95cde20f6ced61a322420de00f10cc3c90ced545daa46cb9c1a117f1d927"
+      },
+      "24.04.5": {
+        "fileName": "ubuntu-24.04.5-live-server-amd64.iso",
+        "url": "https://releases.ubuntu.com/24.04.5/ubuntu-24.04.5-live-server-amd64.iso",
+        "sha256": "97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8"
+      }
+    }
+  }
+}

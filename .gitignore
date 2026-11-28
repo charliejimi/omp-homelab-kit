@@ -1,0 +1,28 @@
+# Downloaded and generated artifacts
+downloads/
+artifacts/
+*.iso
+*.vhd
+*.vhdx
+vm-info.json
+*.log
+
+# Credentials and local environment
+.env
+.env.*
+*.key
+*.pem
+*_api
+*_api_key
+credentials.*
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test output
+coverage/
+test-results/
+testResults.xml

@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shell test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bats shellcheck
+      - name: Validate manifest
+        run: python3 -m json.tool config/versions.json >/dev/null
+      - name: Check shell syntax
+        run: |
+          bash -n scripts/lib/common.sh
+          bash -n scripts/install-omp.sh
+          bash -n scripts/verify-omp.sh
+          bash -n scripts/configure-hostonly.sh
+      - name: Run ShellCheck
+        run: shellcheck scripts/lib/common.sh scripts/*.sh tests/*.bats
+      - name: Run Bats
+        run: bats tests/*.bats
+
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PowerShell test tools
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -Scope CurrentUser -Force -MinimumVersion 5.6.1
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+      - name: Analyze PowerShell
+        shell: pwsh
+        run: |
+          $issues = Invoke-ScriptAnalyzer -Path windows -Recurse -Severity Warning,Error
+          $issues | Format-Table
+          if ($issues) { throw "PSScriptAnalyzer found $($issues.Count) issue(s)." }
+      - name: Run Pester
+        shell: pwsh
+        run: |
+          $result = Invoke-Pester -Path tests -CI -PassThru
+          if ($result.FailedCount -gt 0) { exit 1 }
+
+  install-smoke:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["24.04", "26.04"]
+    container:
+      image: ubuntu:${{ matrix.ubuntu }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable reader account
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            ca-certificates curl python3 sudo
+          useradd --create-home --shell /bin/bash reader
+          chown -R reader:reader "$GITHUB_WORKSPACE"
+      - name: Install pinned OMP as a non-root user
+        run: |
+          runuser -u reader -- env HOME=/home/reader \
+            bash -c "cd '$GITHUB_WORKSPACE' &&
+              ./scripts/install-omp.sh --skip-system-packages &&
+              ./scripts/verify-omp.sh"
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
